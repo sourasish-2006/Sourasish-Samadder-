@@ -1,54 +1,150 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand-neon: var(--brand-neon);
   --color-brand-purple: var(--brand-purple);
   --color-background: var(--background);
+  --color-background-subtle: var(--background-subtle);
   --color-foreground: var(--foreground);
-  
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-surface-chip: var(--surface-chip);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  
+
   --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @layer base {
-  :root {
-    --background: #fafafa;
-    --foreground: #111111;
-    --brand-neon: #0070f3; /* Electric Blue for light mode */
-    --brand-purple: #7c3aed; /* Deeper violet for light mode */
+  /* Editorial Light Mode — Soft porcelain surfaces, deep slate typography, cobalt & violet accents */
+  :root,
+  .light {
+    color-scheme: light;
+    --background: #f5f7fb;
+    --background-subtle: #eceff6;
+    --surface: rgba(255, 255, 255, 0.84);
+    --surface-solid: #ffffff;
+    --surface-hover: rgba(255, 255, 255, 0.98);
+    --surface-chip: rgba(15, 23, 42, 0.05);
+
+    --foreground: #0f172a;
+    --foreground-muted: #475569;
+    --foreground-subtle: #64748b;
+
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.16);
+
+    --brand-neon: #0062d6;
+    --brand-purple: #6d28d9;
+    --brand-on-primary: #ffffff;
+    --brand-glow: rgba(0, 98, 214, 0.18);
+    --brand-purple-glow: rgba(109, 40, 217, 0.15);
+
+    --nav-bg: rgba(245, 247, 251, 0.85);
+    --card-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.09), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    --card-shadow-hover: 0 20px 44px -14px rgba(0, 98, 214, 0.14), 0 6px 16px -4px rgba(15, 23, 42, 0.06);
+
+    --dot-color: rgba(15, 23, 42, 0.08);
+    --orb-neon: rgba(2, 132, 199, 0.13);
+    --orb-purple: rgba(109, 40, 217, 0.11);
+
+    --terminal-bg: #ffffff;
+    --terminal-header: #f1f5f9;
+    --success-text: #047857;
+
+    --avatar-ring-bg: #e2e8f0;
+    --stat-grad-start: #0f172a;
+    --stat-grad-end: rgba(15, 23, 42, 0.35);
+
+    --grain-opacity: 0.025;
   }
+
+  /* Obsidian Dark Mode — Preserves the original neon-cyan & violet developer aesthetic */
   .dark {
+    color-scheme: dark;
     --background: #050505;
+    --background-subtle: #09090f;
+    --surface: rgba(14, 14, 22, 0.62);
+    --surface-solid: #0d0d14;
+    --surface-hover: rgba(20, 20, 30, 0.85);
+    --surface-chip: rgba(240, 240, 240, 0.06);
+
     --foreground: #f0f0f0;
-    --brand-neon: #00f0ff; /* Cyan for dark mode */
+    --foreground-muted: rgba(240, 240, 240, 0.68);
+    --foreground-subtle: rgba(240, 240, 240, 0.5);
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    --brand-neon: #00f0ff;
     --brand-purple: #8b5cf6;
+    --brand-on-primary: #050505;
+    --brand-glow: rgba(0, 240, 255, 0.22);
+    --brand-purple-glow: rgba(139, 92, 246, 0.2);
+
+    --nav-bg: rgba(5, 5, 5, 0.8);
+    --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    --card-shadow-hover: 0 20px 44px -12px rgba(0, 240, 255, 0.16);
+
+    --dot-color: rgba(255, 255, 255, 0.045);
+    --orb-neon: rgba(0, 240, 255, 0.14);
+    --orb-purple: rgba(139, 92, 246, 0.14);
+
+    --terminal-bg: #08080c;
+    --terminal-header: rgba(255, 255, 255, 0.04);
+    --success-text: #4ade80;
+
+    --avatar-ring-bg: #111111;
+    --stat-grad-start: #f8fafc;
+    --stat-grad-end: rgba(248, 250, 252, 0.26);
+
+    --grain-opacity: 0.03;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) {
-      --background: #050505;
-      --foreground: #f0f0f0;
-      --brand-neon: #00f0ff;
-      --brand-purple: #8b5cf6;
-    }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    /* Subtle grain texture overlay */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
   }
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  /* Subtle grain texture overlay */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+/* Smooth theme transition helper for surfaces & chrome */
+.theme-surface {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
+/* Refined selection contrast for both themes */
 ::selection {
-  background-color: var(--color-brand-neon);
-  color: #000;
+  background-color: var(--brand-neon);
+  color: var(--brand-on-primary);
 }
 
-/* Hide scrollbar for cleaner look */
+/* Theme-aware subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -56,9 +152,16 @@ body {
   background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--foreground) 20%, transparent);
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground) 40%, transparent);
+  background: color-mix(in srgb, var(--foreground) 38%, transparent);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

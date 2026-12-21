@@ -1,71 +1,75 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code2, Braces, Database, Palette, Cpu, GitBranch, Layout } from "lucide-react";
+import {
+  Code2,
+  Braces,
+  Database,
+  Palette,
+  Cpu,
+  GitBranch,
+  Layout,
+} from "lucide-react";
 
 const TECHNOLOGIES = [
-  { name: "Next.js", icon: <Layout size={24} /> },
-  { name: "React", icon: <Code2 size={24} /> },
-  { name: "TypeScript", icon: <Braces size={24} /> },
-  { name: "Tailwind CSS", icon: <Palette size={24} /> },
-  { name: "Framer Motion", icon: <Cpu size={24} /> },
-  { name: "Three.js", icon: <Database size={24} /> },
-  { name: "GitHub", icon: <GitBranch size={24} /> },
+  { name: "Next.js", icon: <Layout size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "React", icon: <Code2 size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "TypeScript", icon: <Braces size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "Tailwind CSS", icon: <Palette size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "Framer Motion", icon: <Cpu size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "Three.js", icon: <Database size={22} className="sm:w-6 sm:h-6" /> },
+  { name: "GitHub", icon: <GitBranch size={22} className="sm:w-6 sm:h-6" /> },
 ];
 
 export function TechStack() {
   return (
-    <section className="py-24 border-y border-foreground/5 bg-background relative overflow-hidden">
-      <div className="container mx-auto px-6">
-        <div className="flex flex-col items-center justify-center space-y-12">
-          
-          <div className="text-center space-y-4">
-            <motion.h2 
-              initial={{ opacity: 0, y: 20 }}
+    <section className="py-16 sm:py-20 lg:py-24 border-y border-border-subtle bg-background-subtle/85 relative overflow-hidden theme-surface">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="flex flex-col items-center justify-center space-y-10 sm:space-y-12">
+          <div className="text-center space-y-3">
+            <motion.h2
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-sm font-bold tracking-[0.3em] uppercase text-brand-neon"
+              className="text-xs sm:text-sm font-bold tracking-[0.26em] uppercase text-brand-neon"
             >
               THIS WEBSITE IS BUILT WITH
             </motion.h2>
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-foreground/50 text-sm"
+              transition={{ delay: 0.08 }}
+              className="text-foreground-muted text-sm"
             >
               Crafted with modern web technologies.
             </motion.p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-6 md:gap-10">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-7 md:gap-9 lg:gap-11 max-w-4xl">
             {TECHNOLOGIES.map((tech, index) => (
               <motion.div
                 key={tech.name}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -5, scale: 1.05 }}
-                className="group relative flex flex-col items-center justify-center space-y-3 cursor-pointer"
+                transition={{ delay: index * 0.05 }}
+                whileHover={{ y: -4, scale: 1.04 }}
+                className="group relative flex flex-col items-center justify-center gap-2.5 min-w-[78px] sm:min-w-[88px] cursor-default"
               >
-                {/* Glow effect on hover */}
-                <div className="absolute inset-0 bg-brand-neon/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                
-                <div className="w-16 h-16 rounded-2xl bg-foreground/5 border border-foreground/10 flex items-center justify-center text-foreground group-hover:border-brand-neon/50 group-hover:text-brand-neon transition-colors relative z-10">
+                <div className="absolute inset-0 bg-brand-neon/15 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-surface-solid border border-border-subtle shadow-[var(--card-shadow)] flex items-center justify-center text-foreground-muted group-hover:border-brand-neon/50 group-hover:text-brand-neon group-hover:shadow-[var(--card-shadow-hover)] transition-all relative z-10 theme-surface">
                   {tech.icon}
                 </div>
-                <span className="text-xs font-medium text-foreground/70 group-hover:text-brand-neon transition-colors">
+                <span className="text-[11px] sm:text-xs font-medium text-foreground-muted group-hover:text-brand-neon transition-colors whitespace-nowrap">
                   {tech.name}
                 </span>
               </motion.div>
             ))}
           </div>
-          
         </div>
       </div>
     </section>
   );
 }
-

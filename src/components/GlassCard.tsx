@@ -9,7 +9,11 @@ interface GlassCardProps {
   tilt?: boolean;
 }
 
-export function GlassCard({ children, className = "", tilt = true }: GlassCardProps) {
+export function GlassCard({
+  children,
+  className = "",
+  tilt = true,
+}: GlassCardProps) {
   const divRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -17,6 +21,12 @@ export function GlassCard({ children, className = "", tilt = true }: GlassCardPr
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!divRef.current) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches
+    ) {
+      return;
+    }
 
     const rect = divRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -27,14 +37,19 @@ export function GlassCard({ children, className = "", tilt = true }: GlassCardPr
     if (tilt) {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
-      // Max rotation of 5 degrees
-      const rotateX = ((y - centerY) / centerY) * -5;
-      const rotateY = ((x - centerX) / centerX) * 5;
+      const rotateX = ((y - centerY) / centerY) * -4;
+      const rotateY = ((x - centerX) / centerX) * 4;
       setTiltStyle({ x: rotateX, y: rotateY });
     }
   };
 
   const handleMouseEnter = () => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches
+    ) {
+      return;
+    }
     setIsFocused(true);
   };
 
@@ -52,23 +67,26 @@ export function GlassCard({ children, className = "", tilt = true }: GlassCardPr
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       animate={tilt ? { rotateX: tiltStyle.x, rotateY: tiltStyle.y } : {}}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className={`relative overflow-hidden rounded-2xl border border-foreground/10 bg-background/40 backdrop-blur-xl shadow-lg transition-colors ${className}`}
+      transition={{ type: "spring", stiffness: 280, damping: 22 }}
+      className={`relative overflow-hidden rounded-2xl border border-border-subtle bg-surface backdrop-blur-md md:backdrop-blur-xl shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)] theme-surface ${className}`}
       style={{
-        transformStyle: "preserve-3d",
+        transformStyle: tilt ? "preserve-3d" : undefined,
       }}
     >
       {/* Spotlight Hover Effect */}
-      <motion.div
+      <div
         className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-0"
         style={{
           opacity: isFocused ? 1 : 0,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--brand-neon) 15%, transparent), transparent 40%)`,
+          background: `radial-gradient(520px circle at ${position.x}px ${position.y}px, color-mix(in srgb, var(--brand-neon) 14%, transparent), transparent 42%)`,
         }}
       />
-      
-      {/* Inner Content with 3D translation for depth */}
-      <div className="relative z-10 w-full h-full" style={{ transform: tilt ? "translateZ(20px)" : "none" }}>
+
+      {/* Inner Content */}
+      <div
+        className="relative z-10 w-full h-full"
+        style={{ transform: tilt ? "translateZ(16px)" : undefined }}
+      >
         {children}
       </div>
     </motion.div>

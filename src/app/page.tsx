@@ -14,7 +14,7 @@ import { ThreeJSSphere } from "@/components/ThreeJSSphere";
 
 export default function Home() {
   return (
-    <main className="relative bg-background min-h-screen">
+    <main className="relative min-h-screen">
       <Cursor />
       <Navbar />
       

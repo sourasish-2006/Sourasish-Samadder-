@@ -1,30 +1,45 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export function AnimatedBackground() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-      {/* Top Left Orb */}
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 overflow-hidden pointer-events-none -z-10"
+    >
+      {/* Top Left Ambient Orb */}
       <motion.div
-        animate={{
-          x: ["-10%", "10%", "-5%", "-10%"],
-          y: ["-10%", "5%", "15%", "-10%"],
-          scale: [1, 1.2, 0.9, 1],
-        }}
-        transition={{ duration: 20, ease: "easeInOut", repeat: Infinity }}
-        className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] max-w-200 max-h-200 bg-brand-neon/15 rounded-full blur-[100px] md:blur-[150px]"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                x: ["-8%", "8%", "-4%", "-8%"],
+                y: ["-8%", "4%", "10%", "-8%"],
+                scale: [1, 1.15, 0.94, 1],
+              }
+        }
+        transition={{ duration: 22, ease: "easeInOut", repeat: Infinity }}
+        className="absolute top-[-12%] left-[-12%] w-[65vw] h-[65vw] max-w-[780px] max-h-[780px] rounded-full blur-[64px] md:blur-[135px] transition-colors duration-500"
+        style={{ backgroundColor: "var(--orb-neon)" }}
       />
-      
-      {/* Bottom Right Orb */}
+
+      {/* Bottom Right Ambient Orb */}
       <motion.div
-        animate={{
-          x: ["10%", "-5%", "10%", "10%"],
-          y: ["10%", "-10%", "5%", "10%"],
-          scale: [1, 0.9, 1.2, 1],
-        }}
-        transition={{ duration: 25, ease: "easeInOut", repeat: Infinity }}
-        className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] max-w-200 max-h-200 bg-brand-purple/15 rounded-full blur-[100px] md:blur-[150px]"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                x: ["8%", "-5%", "8%", "8%"],
+                y: ["8%", "-8%", "4%", "8%"],
+                scale: [1, 0.92, 1.14, 1],
+              }
+        }
+        transition={{ duration: 26, ease: "easeInOut", repeat: Infinity }}
+        className="absolute bottom-[-12%] right-[-12%] w-[65vw] h-[65vw] max-w-[780px] max-h-[780px] rounded-full blur-[64px] md:blur-[135px] transition-colors duration-500"
+        style={{ backgroundColor: "var(--orb-purple)" }}
       />
     </div>
   );

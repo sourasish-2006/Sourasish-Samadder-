@@ -4,97 +4,112 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
 const COMMANDS = [
-  { cmd: "whoami", delay: 1000, res: "Sourasish Samadder" },
-  { cmd: "skills", delay: 2000, res: <span className="text-brand-neon">C++ Python JavaScript React Next.js AI/ML</span> },
-  { cmd: "mission", delay: 2000, res: "Build. Learn. Solve. Repeat." },
-  { cmd: "./execute_future.sh", delay: 1500, res: <span className="text-green-400">Loading success. Ready for impact.</span> }
+  { cmd: "whoami", delay: 700, res: "Sourasish Samadder" },
+  {
+    cmd: "skills",
+    delay: 1100,
+    res: (
+      <span className="text-brand-neon font-medium">
+        C++ Python JavaScript React Next.js AI/ML
+      </span>
+    ),
+  },
+  { cmd: "mission", delay: 1100, res: "Build. Learn. Solve. Repeat." },
+  {
+    cmd: "./execute_future.sh",
+    delay: 950,
+    res: (
+      <span className="text-[var(--success-text)] font-medium">
+        Loading success. Ready for impact.
+      </span>
+    ),
+  },
 ];
 
 export function Terminal() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(containerRef, { once: true, margin: "-100px" });
-  
-  const [output, setOutput] = useState<React.ReactNode[]>([]);
+  const inView = useInView(containerRef, { once: true, margin: "-80px" });
+
+  const [completedCount, setCompletedCount] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
 
   useEffect(() => {
-    if (inView && output.length === 0) {
-      let currentIdx = 0;
-      
-      const runCommand = async () => {
-        if (currentIdx >= COMMANDS.length) return;
-        
-        const command = COMMANDS[currentIdx];
-        setIsTyping(true);
-        
-        // Simulate typing delay
-        await new Promise(r => setTimeout(r, command.delay));
-        
-        setOutput(prev => [
-          ...prev, 
-          <div key={`cmd-${currentIdx}`} className="mb-4">
-            <div className="flex items-center text-foreground/70">
-              <span className="text-brand-purple mr-2">➜</span>
-              <span className="text-brand-neon mr-2">~</span>
-              <span>{command.cmd}</span>
-            </div>
-            <div className="mt-1 pl-4 text-foreground/90 font-mono">
-              {command.res}
-            </div>
-          </div>
-        ]);
-        
-        setIsTyping(false);
-        currentIdx++;
-        
-        // Schedule next command
-        setTimeout(runCommand, 500);
-      };
+    if (!inView) return;
 
-      runCommand();
-    }
-  }, [inView, output.length]);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const runStep = (index: number) => {
+      if (cancelled || index >= COMMANDS.length) {
+        setIsTyping(false);
+        return;
+      }
+
+      setIsTyping(true);
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        setCompletedCount(index + 1);
+        setIsTyping(false);
+
+        timer = setTimeout(() => runStep(index + 1), 400);
+      }, COMMANDS[index].delay);
+    };
+
+    runStep(0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [inView]);
 
   return (
-    <section className="py-24 bg-background">
-      <div className="container mx-auto px-6 max-w-4xl" ref={containerRef}>
+    <section className="py-16 sm:py-20 lg:py-24 bg-background/80 overflow-x-clip theme-surface">
+      <div className="container mx-auto px-4 sm:px-6 max-w-4xl" ref={containerRef}>
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="rounded-xl overflow-hidden border border-foreground/10 shadow-2xl bg-background"
+          transition={{ duration: 0.45 }}
+          className="rounded-2xl overflow-hidden border border-border-strong shadow-[var(--card-shadow-hover)] bg-[var(--terminal-bg)] theme-surface"
         >
           {/* Terminal Header */}
-          <div className="flex items-center px-4 py-3 bg-foreground/5 border-b border-foreground/5">
-            <div className="flex space-x-2">
-              <div className="w-3 h-3 rounded-full bg-red-500/80" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-              <div className="w-3 h-3 rounded-full bg-green-500/80" />
+          <div className="flex items-center px-4 py-3 bg-[var(--terminal-header)] border-b border-border-subtle theme-surface">
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5f56]" />
+              <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ffbd2e]" />
+              <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#27c93f]" />
             </div>
-            <div className="mx-auto text-xs font-mono text-foreground/40">guest@sourasish: ~</div>
+            <div className="mx-auto text-[11px] sm:text-xs font-mono text-foreground-subtle truncate px-2">
+              guest@sourasish: ~
+            </div>
+            <div className="w-10 shrink-0" aria-hidden="true" />
           </div>
-          
+
           {/* Terminal Body */}
-          <div className="p-6 font-mono text-sm min-h-[300px]">
-            {output}
-            {isTyping && (
-              <div className="flex items-center text-foreground/70">
-                <span className="text-brand-purple mr-2">➜</span>
-                <span className="text-brand-neon mr-2">~</span>
-                <motion.div 
-                  animate={{ opacity: [1, 0] }} 
-                  transition={{ duration: 0.8, repeat: Infinity }}
-                  className="w-2 h-4 bg-foreground inline-block"
-                />
+          <div className="p-4 sm:p-6 font-mono text-xs sm:text-sm min-h-[240px] sm:min-h-[290px] overflow-x-auto">
+            {COMMANDS.slice(0, completedCount).map((entry) => (
+              <div key={entry.cmd} className="mb-4 last:mb-3">
+                <div className="flex items-center text-foreground-muted flex-wrap">
+                  <span className="text-brand-purple mr-2 select-none">➜</span>
+                  <span className="text-brand-neon mr-2 select-none">~</span>
+                  <span className="font-semibold text-foreground break-all">
+                    {entry.cmd}
+                  </span>
+                </div>
+                <div className="mt-1 pl-4 sm:pl-6 text-foreground/90 break-words">
+                  {entry.res}
+                </div>
               </div>
-            )}
-            {!isTyping && output.length === COMMANDS.length && (
-              <div className="flex items-center text-foreground/70 mt-4">
-                <span className="text-brand-purple mr-2">➜</span>
-                <span className="text-brand-neon mr-2">~</span>
-                <motion.div 
-                  animate={{ opacity: [1, 0] }} 
+            ))}
+
+            {(isTyping || completedCount === COMMANDS.length) && (
+              <div className="flex items-center text-foreground-muted mt-2">
+                <span className="text-brand-purple mr-2 select-none">➜</span>
+                <span className="text-brand-neon mr-2 select-none">~</span>
+                <motion.span
+                  animate={{ opacity: [1, 0] }}
                   transition={{ duration: 0.8, repeat: Infinity }}
-                  className="w-2 h-4 bg-foreground inline-block"
+                  className="w-2 h-4 bg-brand-neon inline-block rounded-[1px]"
                 />
               </div>
             )}
@@ -104,4 +119,3 @@ export function Terminal() {
     </section>
   );
 }
-
