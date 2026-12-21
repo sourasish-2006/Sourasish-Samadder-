@@ -1,112 +1,320 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Bind Tailwind v4 dark: variant to explicit .dark class or [data-theme="dark"] */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
+/* Expose semantic design tokens to Tailwind utilities */
 @theme {
-  --color-brand-neon: var(--brand-neon);
-  --color-brand-purple: var(--brand-purple);
-  --color-background: var(--background);
-  --color-background-subtle: var(--background-subtle);
-  --color-foreground: var(--foreground);
-  --color-foreground-muted: var(--foreground-muted);
-  --color-foreground-subtle: var(--foreground-subtle);
-  --color-surface: var(--surface);
-  --color-surface-solid: var(--surface-solid);
-  --color-surface-chip: var(--surface-chip);
-  --color-border-subtle: var(--border-subtle);
+  --color-brand-neon: var(--accent-primary);
+  --color-brand-purple: var(--accent-secondary);
+  --color-background: var(--bg-primary);
+  --color-background-subtle: var(--bg-secondary);
+  --color-foreground: var(--text-primary);
+  --color-foreground-muted: var(--text-secondary);
+  --color-foreground-subtle: var(--text-muted);
+  --color-surface: var(--bg-surface);
+  --color-surface-solid: var(--bg-card);
+  --color-surface-chip: var(--bg-chip);
+  --color-border-subtle: var(--border-color);
   --color-border-strong: var(--border-strong);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-@layer base {
-  /* Editorial Light Mode — Soft porcelain surfaces, deep slate typography, cobalt & violet accents */
-  :root,
-  .light {
+/* ==========================================================================
+   1. GLOBAL STRUCTURAL & LAYOUT TOKENS
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  --transition-theme: 260ms ease;
+  --border-radius-card: 16px;
+  --border-radius-input: 12px;
+  --border-radius-pill: 9999px;
+  --container-width: 1280px;
+  --container-padding: clamp(1rem, 3vw, 1.5rem);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* ==========================================================================
+   2. EDITORIAL LIGHT THEME
+   Clean off-white porcelain base, crisp white cards, slate typography,
+   cobalt & indigo accents with WCAG AA contrast.
+   ========================================================================== */
+:root,
+[data-theme="light"],
+.light {
+  color-scheme: light;
+
+  /* Core Backgrounds & Surfaces */
+  --bg-primary: #f8fafc;
+  --bg-secondary: #eef2f7;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-surface-fallback: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fdfefe;
+  --bg-chip: rgba(15, 23, 42, 0.055);
+  --bg-nav: rgba(248, 250, 252, 0.86);
+  --bg-nav-fallback: #f8fafc;
+  --bg-input: #ffffff;
+  --bg-footer: #eef2f7;
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #5b6b82;
+
+  /* Accents */
+  --accent-primary: #0062d6;
+  --accent-secondary: #6366f1;
+  --accent-on-primary: #ffffff;
+  --accent-glow: rgba(0, 98, 214, 0.17);
+  --accent-secondary-glow: rgba(99, 102, 241, 0.15);
+
+  /* Borders & Focus */
+  --border-color: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.17);
+  --focus-ring: rgba(0, 98, 214, 0.45);
+
+  /* Shadows */
+  --shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.09), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 20px 44px -14px rgba(0, 98, 214, 0.14), 0 6px 16px -4px rgba(15, 23, 42, 0.06);
+  --shadow-nav: 0 6px 24px -14px rgba(15, 23, 42, 0.18);
+
+  /* Ambient & Visual Elements */
+  --dot-color: rgba(15, 23, 42, 0.085);
+  --orb-neon: rgba(2, 132, 199, 0.12);
+  --orb-purple: rgba(99, 102, 241, 0.1);
+  --avatar-ring-bg: #e2e8f0;
+
+  /* Gradients */
+  --stat-grad-start: #0f172a;
+  --stat-grad-end: rgba(15, 23, 42, 0.36);
+
+  /* Terminal & Status */
+  --terminal-bg: #ffffff;
+  --terminal-header: #f1f5f9;
+  --success-text: #047857;
+
+  /* Scrollbar & Selection */
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: rgba(15, 23, 42, 0.22);
+  --scrollbar-thumb-hover: rgba(15, 23, 42, 0.38);
+  --selection-bg: #0062d6;
+  --selection-text: #ffffff;
+
+  /* Compatibility aliases for existing token references */
+  --background: var(--bg-primary);
+  --background-subtle: var(--bg-secondary);
+  --surface: var(--bg-surface);
+  --surface-solid: var(--bg-card);
+  --surface-hover: var(--bg-card-hover);
+  --surface-chip: var(--bg-chip);
+  --foreground: var(--text-primary);
+  --foreground-muted: var(--text-secondary);
+  --foreground-subtle: var(--text-muted);
+  --brand-neon: var(--accent-primary);
+  --brand-purple: var(--accent-secondary);
+  --brand-on-primary: var(--accent-on-primary);
+  --brand-glow: var(--accent-glow);
+  --brand-purple-glow: var(--accent-secondary-glow);
+  --nav-bg: var(--bg-nav);
+  --card-shadow: var(--shadow-card);
+  --card-shadow-hover: var(--shadow-card-hover);
+  --border-subtle: var(--border-color);
+}
+
+/* ==========================================================================
+   3. OLED-REFINED DARK THEME
+   Layered deep slate-obsidian (avoiding harsh pure #000 everywhere),
+   balanced slate borders, refined cyan & indigo-violet accents.
+   ========================================================================== */
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Core Backgrounds & Surfaces */
+  --bg-primary: #070a12;
+  --bg-secondary: #0c1220;
+  --bg-surface: rgba(15, 23, 42, 0.72);
+  --bg-surface-fallback: #101727;
+  --bg-card: #101727;
+  --bg-card-hover: #151f33;
+  --bg-chip: rgba(148, 163, 184, 0.1);
+  --bg-nav: rgba(7, 10, 18, 0.84);
+  --bg-nav-fallback: #0b101b;
+  --bg-input: #0b1120;
+  --bg-footer: #0b101b;
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Accents — refined for OLED comfort & crisp contrast */
+  --accent-primary: #22d3ee;
+  --accent-secondary: #818cf8;
+  --accent-on-primary: #070a12;
+  --accent-glow: rgba(34, 211, 238, 0.2);
+  --accent-secondary-glow: rgba(129, 140, 248, 0.18);
+
+  /* Borders & Focus */
+  --border-color: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --focus-ring: rgba(34, 211, 238, 0.5);
+
+  /* Shadows */
+  --shadow-card: 0 14px 34px -14px rgba(0, 0, 0, 0.62);
+  --shadow-card-hover: 0 22px 46px -14px rgba(34, 211, 238, 0.16);
+  --shadow-nav: 0 8px 28px -16px rgba(0, 0, 0, 0.72);
+
+  /* Ambient & Visual Elements */
+  --dot-color: rgba(148, 163, 184, 0.08);
+  --orb-neon: rgba(34, 211, 238, 0.11);
+  --orb-purple: rgba(129, 140, 248, 0.12);
+  --avatar-ring-bg: #111827;
+
+  /* Gradients */
+  --stat-grad-start: #f8fafc;
+  --stat-grad-end: rgba(203, 213, 225, 0.34);
+
+  /* Terminal & Status */
+  --terminal-bg: #0b1120;
+  --terminal-header: rgba(148, 163, 184, 0.08);
+  --success-text: #4ade80;
+
+  /* Scrollbar & Selection */
+  --scrollbar-track: #0c1220;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.26);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.44);
+  --selection-bg: #22d3ee;
+  --selection-text: #070a12;
+
+  /* Compatibility aliases */
+  --background: var(--bg-primary);
+  --background-subtle: var(--bg-secondary);
+  --surface: var(--bg-surface);
+  --surface-solid: var(--bg-card);
+  --surface-hover: var(--bg-card-hover);
+  --surface-chip: var(--bg-chip);
+  --foreground: var(--text-primary);
+  --foreground-muted: var(--text-secondary);
+  --foreground-subtle: var(--text-muted);
+  --brand-neon: var(--accent-primary);
+  --brand-purple: var(--accent-secondary);
+  --brand-on-primary: var(--accent-on-primary);
+  --brand-glow: var(--accent-glow);
+  --brand-purple-glow: var(--accent-secondary-glow);
+  --nav-bg: var(--bg-nav);
+  --card-shadow: var(--shadow-card);
+  --card-shadow-hover: var(--shadow-card-hover);
+  --border-subtle: var(--border-color);
+}
+
+/* ==========================================================================
+   4. AUTOMATIC OS THEME FALLBACKS (NO-JS / PRE-ATTR ONLY)
+   Strictly scoped to :root:not([data-theme]) so manual choices always win.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg-primary: #070a12;
+    --bg-secondary: #0c1220;
+    --bg-surface: rgba(15, 23, 42, 0.72);
+    --bg-surface-fallback: #101727;
+    --bg-card: #101727;
+    --bg-card-hover: #151f33;
+    --bg-chip: rgba(148, 163, 184, 0.1);
+    --bg-nav: rgba(7, 10, 18, 0.84);
+    --bg-nav-fallback: #0b101b;
+    --bg-input: #0b1120;
+    --bg-footer: #0b101b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent-primary: #22d3ee;
+    --accent-secondary: #818cf8;
+    --accent-on-primary: #070a12;
+    --accent-glow: rgba(34, 211, 238, 0.2);
+    --accent-secondary-glow: rgba(129, 140, 248, 0.18);
+    --border-color: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.26);
+    --focus-ring: rgba(34, 211, 238, 0.5);
+    --shadow-card: 0 14px 34px -14px rgba(0, 0, 0, 0.62);
+    --shadow-card-hover: 0 22px 46px -14px rgba(34, 211, 238, 0.16);
+    --shadow-nav: 0 8px 28px -16px rgba(0, 0, 0, 0.72);
+    --dot-color: rgba(148, 163, 184, 0.08);
+    --orb-neon: rgba(34, 211, 238, 0.11);
+    --orb-purple: rgba(129, 140, 248, 0.12);
+    --avatar-ring-bg: #111827;
+    --stat-grad-start: #f8fafc;
+    --stat-grad-end: rgba(203, 213, 225, 0.34);
+    --terminal-bg: #0b1120;
+    --terminal-header: rgba(148, 163, 184, 0.08);
+    --success-text: #4ade80;
+    --scrollbar-track: #0c1220;
+    --scrollbar-thumb: rgba(148, 163, 184, 0.26);
+    --scrollbar-thumb-hover: rgba(148, 163, 184, 0.44);
+    --selection-bg: #22d3ee;
+    --selection-text: #070a12;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
     color-scheme: light;
-    --background: #f5f7fb;
-    --background-subtle: #eceff6;
-    --surface: rgba(255, 255, 255, 0.84);
-    --surface-solid: #ffffff;
-    --surface-hover: rgba(255, 255, 255, 0.98);
-    --surface-chip: rgba(15, 23, 42, 0.05);
-
-    --foreground: #0f172a;
-    --foreground-muted: #475569;
-    --foreground-subtle: #64748b;
-
-    --border-subtle: rgba(15, 23, 42, 0.09);
-    --border-strong: rgba(15, 23, 42, 0.16);
-
-    --brand-neon: #0062d6;
-    --brand-purple: #6d28d9;
-    --brand-on-primary: #ffffff;
-    --brand-glow: rgba(0, 98, 214, 0.18);
-    --brand-purple-glow: rgba(109, 40, 217, 0.15);
-
-    --nav-bg: rgba(245, 247, 251, 0.85);
-    --card-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.09), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
-    --card-shadow-hover: 0 20px 44px -14px rgba(0, 98, 214, 0.14), 0 6px 16px -4px rgba(15, 23, 42, 0.06);
-
-    --dot-color: rgba(15, 23, 42, 0.08);
-    --orb-neon: rgba(2, 132, 199, 0.13);
-    --orb-purple: rgba(109, 40, 217, 0.11);
-
+    --bg-primary: #f8fafc;
+    --bg-secondary: #eef2f7;
+    --bg-surface: rgba(255, 255, 255, 0.86);
+    --bg-surface-fallback: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fdfefe;
+    --bg-chip: rgba(15, 23, 42, 0.055);
+    --bg-nav: rgba(248, 250, 252, 0.86);
+    --bg-nav-fallback: #f8fafc;
+    --bg-input: #ffffff;
+    --bg-footer: #eef2f7;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #5b6b82;
+    --accent-primary: #0062d6;
+    --accent-secondary: #6366f1;
+    --accent-on-primary: #ffffff;
+    --accent-glow: rgba(0, 98, 214, 0.17);
+    --accent-secondary-glow: rgba(99, 102, 241, 0.15);
+    --border-color: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.17);
+    --focus-ring: rgba(0, 98, 214, 0.45);
+    --shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.09), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+    --shadow-card-hover: 0 20px 44px -14px rgba(0, 98, 214, 0.14), 0 6px 16px -4px rgba(15, 23, 42, 0.06);
+    --shadow-nav: 0 6px 24px -14px rgba(15, 23, 42, 0.18);
+    --dot-color: rgba(15, 23, 42, 0.085);
+    --orb-neon: rgba(2, 132, 199, 0.12);
+    --orb-purple: rgba(99, 102, 241, 0.1);
+    --avatar-ring-bg: #e2e8f0;
+    --stat-grad-start: #0f172a;
+    --stat-grad-end: rgba(15, 23, 42, 0.36);
     --terminal-bg: #ffffff;
     --terminal-header: #f1f5f9;
     --success-text: #047857;
-
-    --avatar-ring-bg: #e2e8f0;
-    --stat-grad-start: #0f172a;
-    --stat-grad-end: rgba(15, 23, 42, 0.35);
-
-    --grain-opacity: 0.025;
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: rgba(15, 23, 42, 0.22);
+    --scrollbar-thumb-hover: rgba(15, 23, 42, 0.38);
+    --selection-bg: #0062d6;
+    --selection-text: #ffffff;
   }
+}
 
-  /* Obsidian Dark Mode — Preserves the original neon-cyan & violet developer aesthetic */
-  .dark {
-    color-scheme: dark;
-    --background: #050505;
-    --background-subtle: #09090f;
-    --surface: rgba(14, 14, 22, 0.62);
-    --surface-solid: #0d0d14;
-    --surface-hover: rgba(20, 20, 30, 0.85);
-    --surface-chip: rgba(240, 240, 240, 0.06);
-
-    --foreground: #f0f0f0;
-    --foreground-muted: rgba(240, 240, 240, 0.68);
-    --foreground-subtle: rgba(240, 240, 240, 0.5);
-
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-
-    --brand-neon: #00f0ff;
-    --brand-purple: #8b5cf6;
-    --brand-on-primary: #050505;
-    --brand-glow: rgba(0, 240, 255, 0.22);
-    --brand-purple-glow: rgba(139, 92, 246, 0.2);
-
-    --nav-bg: rgba(5, 5, 5, 0.8);
-    --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
-    --card-shadow-hover: 0 20px 44px -12px rgba(0, 240, 255, 0.16);
-
-    --dot-color: rgba(255, 255, 255, 0.045);
-    --orb-neon: rgba(0, 240, 255, 0.14);
-    --orb-purple: rgba(139, 92, 246, 0.14);
-
-    --terminal-bg: #08080c;
-    --terminal-header: rgba(255, 255, 255, 0.04);
-    --success-text: #4ade80;
-
-    --avatar-ring-bg: #111111;
-    --stat-grad-start: #f8fafc;
-    --stat-grad-end: rgba(248, 250, 252, 0.26);
-
-    --grain-opacity: 0.03;
-  }
-
+/* ==========================================================================
+   5. BASE RESETS, CROSS-BROWSER POLISH & ACCESSIBILITY
+   ========================================================================== */
+@layer base {
   *,
   *::before,
   *::after {
@@ -116,47 +324,109 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     overflow-x: clip;
-    transition: background-color 0.35s ease, color 0.35s ease;
+    overscroll-behavior-y: none;
+    text-rendering: optimizeLegibility;
+    transition: background-color var(--transition-theme), color var(--transition-theme);
     /* Subtle grain texture overlay */
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+  }
+
+  a,
+  button,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  /* Clear WCAG keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }
 
-/* Smooth theme transition helper for surfaces & chrome */
+/* Dynamic viewport height with fallback for legacy iOS / Android browsers */
+.min-h-screen-dvh {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+/* Smooth theme surface transition */
 .theme-surface {
   transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    color 0.35s ease,
-    box-shadow 0.35s ease;
+    background-color var(--transition-theme),
+    border-color var(--transition-theme),
+    color var(--transition-theme),
+    box-shadow var(--transition-theme);
 }
 
-/* Refined selection contrast for both themes */
-::selection {
-  background-color: var(--brand-neon);
-  color: var(--brand-on-primary);
+/* Glass fallback for browsers without backdrop-filter support */
+@supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass-surface {
+    background-color: var(--bg-surface-fallback) !important;
+  }
+  .nav-surface {
+    background-color: var(--bg-nav-fallback) !important;
+  }
 }
 
-/* Theme-aware subtle scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+/* Ultrawide (1600px–2560px+) comfortable reading & section framing */
+@media (min-width: 1600px) {
+  .container {
+    max-width: min(var(--container-width), 90vw);
+  }
 }
-::-webkit-scrollbar-track {
-  background: var(--background);
+
+/* Compact phone landscape optimization */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero-landscape {
+    padding-block: 5.5rem 2.5rem;
+    min-height: auto;
+  }
 }
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--foreground) 22%, transparent);
-  border-radius: 4px;
+
+/* Container queries for adaptive card density */
+.cq-skills-grid {
+  container-type: inline-size;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground) 38%, transparent);
+
+@container (max-width: 260px) {
+  .cq-skill-chip {
+    font-size: 0.72rem;
+    padding-inline: 0.625rem;
+    padding-block: 0.3rem;
+  }
+}
+
+/* Disable sticky hover artifacts on touch-only devices */
+@media (hover: none) {
+  .glass-surface:hover {
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Minimum touch target ergonomics on coarse pointers */
+@media (pointer: coarse) {
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* Respect reduced motion preferences */
@@ -164,4 +434,64 @@
   html {
     scroll-behavior: auto;
   }
+
+  .theme-surface,
+  body {
+    transition-duration: 0.01ms !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Windows High-Contrast / Forced Colors support */
+@media (forced-colors: active) {
+  .glass-surface,
+  .nav-surface,
+  input,
+  textarea,
+  button {
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+/* Selection styling */
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/* Cross-browser scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
 }

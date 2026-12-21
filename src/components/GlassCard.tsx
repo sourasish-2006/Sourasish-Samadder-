@@ -68,7 +68,7 @@ export function GlassCard({
       onMouseLeave={handleMouseLeave}
       animate={tilt ? { rotateX: tiltStyle.x, rotateY: tiltStyle.y } : {}}
       transition={{ type: "spring", stiffness: 280, damping: 22 }}
-      className={`relative overflow-hidden rounded-2xl border border-border-subtle bg-surface backdrop-blur-md md:backdrop-blur-xl shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)] theme-surface ${className}`}
+      className={`glass-surface relative overflow-hidden rounded-2xl border border-border-subtle bg-surface backdrop-blur-md md:backdrop-blur-xl shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)] theme-surface ${className}`}
       style={{
         transformStyle: tilt ? "preserve-3d" : undefined,
       }}

@@ -3,8 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import Link from "next/link";
-import { Menu, X, Sun, Moon } from "lucide-react";
-import { useTheme } from "./ThemeProvider";
+import { Menu, X, Sun, Moon, Monitor } from "lucide-react";
+import { useTheme, type ThemePreference } from "./ThemeProvider";
 
 const NAV_LINKS = [
   { name: "Home", href: "#home", id: "home" },
@@ -15,9 +15,16 @@ const NAV_LINKS = [
   { name: "Contact", href: "#contact", id: "contact" },
 ];
 
+const THEME_OPTIONS: { value: ThemePreference; label: string; icon: React.ReactNode }[] = [
+  { value: "system", label: "Auto", icon: <Monitor size={15} /> },
+  { value: "light", label: "Light", icon: <Sun size={15} /> },
+  { value: "dark", label: "Dark", icon: <Moon size={15} /> },
+];
+
 export function Navbar() {
   const { scrollY } = useScroll();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, preference, isSystem, toggleTheme, setPreference, resetToSystem } =
+    useTheme();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -81,6 +88,10 @@ export function Navbar() {
     setScrolled(latest > 40);
   });
 
+  const themeToggleLabel = isDark
+    ? "Switch to light mode"
+    : "Switch to dark mode";
+
   return (
     <motion.nav
       ref={navRef}
@@ -90,13 +101,24 @@ export function Navbar() {
       }}
       animate={hidden ? "hidden" : "visible"}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className={`fixed top-0 left-0 w-full z-50 theme-surface ${
+      style={{
+        paddingTop: "var(--safe-top)",
+      }}
+      className={`fixed top-0 inset-x-0 w-full z-50 theme-surface ${
         scrolled || mobileMenuOpen
-          ? "py-3 sm:py-3.5 bg-[var(--nav-bg)] backdrop-blur-md border-b border-border-subtle shadow-[0_4px_24px_-12px_rgba(15,23,42,0.18)] dark:shadow-none"
-          : "py-4 sm:py-5 bg-transparent border-b border-transparent"
+          ? "nav-surface bg-[var(--nav-bg)] backdrop-blur-md border-b border-border-subtle shadow-[var(--shadow-nav)]"
+          : "bg-transparent border-b border-transparent"
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div
+        className={`container mx-auto flex items-center justify-between gap-3 sm:gap-4 transition-[padding] duration-300 ${
+          scrolled || mobileMenuOpen ? "py-3 sm:py-3.5" : "py-4 sm:py-5"
+        }`}
+        style={{
+          paddingInlineStart: "max(1rem, var(--safe-left))",
+          paddingInlineEnd: "max(1rem, var(--safe-right))",
+        }}
+      >
         <Link
           href="#home"
           onClick={() => {
@@ -109,7 +131,7 @@ export function Navbar() {
           S.S
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-6">
           {/* Desktop & Tablet Nav */}
           <div className="hidden md:flex items-center gap-4 lg:gap-7">
             {NAV_LINKS.map((link) => (
@@ -135,31 +157,49 @@ export function Navbar() {
             ))}
           </div>
 
-          <button
-            onClick={toggleTheme}
-            className="w-10 h-10 flex items-center justify-center rounded-full text-foreground-muted hover:text-brand-neon hover:bg-surface-chip border border-transparent hover:border-border-subtle transition-all cursor-pointer"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isDark ? "sun" : "moon"}
-                initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
-                animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
-                transition={{ duration: 0.18 }}
-                className="flex items-center justify-center"
+          {/* Theme Controls (desktop: instant toggle + Auto reset when overridden) */}
+          <div className="flex items-center gap-1">
+            {!isSystem && (
+              <button
+                onClick={resetToSystem}
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[11px] font-medium text-foreground-muted hover:text-brand-neon bg-surface-chip hover:bg-brand-neon/10 border border-border-subtle hover:border-brand-neon/30 transition-all cursor-pointer"
+                aria-label="Follow operating system theme automatically"
+                title="Reset to automatic OS theme"
               >
-                {isDark ? <Sun size={19} /> : <Moon size={19} />}
-              </motion.span>
-            </AnimatePresence>
-          </button>
+                <Monitor size={13} />
+                <span>Auto</span>
+              </button>
+            )}
+
+            <button
+              onClick={toggleTheme}
+              className="touch-target w-10 h-10 flex items-center justify-center rounded-full text-foreground-muted hover:text-brand-neon hover:bg-surface-chip border border-transparent hover:border-border-subtle transition-all cursor-pointer"
+              aria-label={`${themeToggleLabel}${isSystem ? " (currently following system)" : ""}`}
+              title={`${themeToggleLabel}${isSystem ? " • Following OS theme" : ""}`}
+              aria-pressed={!isSystem}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={isDark ? "sun" : "moon"}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.16 }}
+                  className="flex items-center justify-center"
+                >
+                  {isDark ? <Sun size={19} /> : <Moon size={19} />}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          </div>
 
           {/* Mobile Nav Toggle */}
           <button
-            className="md:hidden w-10 h-10 flex items-center justify-center rounded-full text-foreground hover:bg-surface-chip border border-border-subtle transition-colors cursor-pointer"
+            className="touch-target md:hidden w-10 h-10 flex items-center justify-center rounded-full text-foreground hover:bg-surface-chip border border-border-subtle transition-colors cursor-pointer"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
           >
@@ -176,10 +216,16 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.24, ease: "easeInOut" }}
-            className="overflow-hidden md:hidden border-b border-border-subtle bg-[var(--nav-bg)] backdrop-blur-xl shadow-lg"
+            transition={{ duration: 0.22, ease: "easeInOut" }}
+            className="nav-surface overflow-hidden md:hidden border-b border-border-subtle bg-[var(--nav-bg)] backdrop-blur-xl shadow-lg"
           >
-            <div className="container mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1">
+            <div
+              className="container mx-auto py-3 flex flex-col gap-1"
+              style={{
+                paddingInlineStart: "max(1rem, var(--safe-left))",
+                paddingInlineEnd: "max(1rem, var(--safe-right))",
+              }}
+            >
               {NAV_LINKS.map((link) => {
                 const isActive = activeSection === link.name;
                 return (
@@ -190,7 +236,7 @@ export function Navbar() {
                       setActiveSection(link.name);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
+                    className={`touch-target flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
                       isActive
                         ? "bg-brand-neon/10 text-brand-neon border border-brand-neon/25"
                         : "text-foreground-muted hover:text-foreground hover:bg-surface-chip border border-transparent"
@@ -203,6 +249,38 @@ export function Navbar() {
                   </Link>
                 );
               })}
+
+              {/* 3-Way Theme Selector for Touch Devices */}
+              <div className="mt-2 pt-3 border-t border-border-subtle">
+                <span className="block px-1 mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-subtle">
+                  Appearance
+                </span>
+                <div
+                  role="group"
+                  aria-label="Theme preference"
+                  className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-surface-chip border border-border-subtle"
+                >
+                  {THEME_OPTIONS.map((opt) => {
+                    const selected = preference === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setPreference(opt.value)}
+                        aria-pressed={selected}
+                        className={`touch-target flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                          selected
+                            ? "bg-surface-solid text-brand-neon border border-border-strong shadow-xs"
+                            : "text-foreground-muted hover:text-foreground border border-transparent"
+                        }`}
+                      >
+                        {opt.icon}
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </motion.div>
         )}

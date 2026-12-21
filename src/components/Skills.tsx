@@ -91,7 +91,7 @@ export function Skills() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ delay: idx * 0.06, duration: 0.4 }}
-              className={`group p-5 sm:p-6 lg:p-7 rounded-2xl border border-border-subtle bg-surface-solid/90 backdrop-blur-md shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)] hover:border-brand-neon/40 flex flex-col theme-surface ${category.span}`}
+              className={`cq-skills-grid group p-5 sm:p-6 lg:p-7 rounded-2xl border border-border-subtle bg-surface-solid/90 backdrop-blur-md shadow-[var(--card-shadow)] hover:shadow-[var(--card-shadow-hover)] hover:border-brand-neon/40 flex flex-col theme-surface ${category.span}`}
             >
               <div className="flex items-center justify-between mb-5">
                 <h3 className="text-base sm:text-lg font-semibold text-brand-neon">
@@ -104,7 +104,7 @@ export function Skills() {
                 {category.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full bg-surface-chip border border-border-subtle text-foreground-muted group-hover:border-border-strong group-hover:text-foreground transition-colors break-words"
+                    className="cq-skill-chip px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full bg-surface-chip border border-border-subtle text-foreground-muted group-hover:border-border-strong group-hover:text-foreground transition-colors break-words"
                   >
                     {skill}
                   </span>

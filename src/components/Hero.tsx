@@ -65,7 +65,7 @@ export function Hero() {
     <section
       id="home"
       ref={containerRef}
-      className="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-24 lg:pb-16"
+      className="min-h-screen-dvh hero-landscape relative flex items-center justify-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-24 lg:pb-16"
     >
       {/* Ambient Background Glows */}
       <div className="absolute inset-0 pointer-events-none">

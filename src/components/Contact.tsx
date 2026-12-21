@@ -158,7 +158,7 @@ export function Contact() {
                     id="name"
                     required
                     placeholder="John Doe"
-                    className="w-full bg-surface-solid border border-border-strong rounded-xl px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all theme-surface"
+                    className="w-full bg-[var(--bg-input)] border border-border-strong rounded-[var(--border-radius-input)] px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all theme-surface"
                   />
                 </div>
 
@@ -175,7 +175,7 @@ export function Contact() {
                     id="email"
                     required
                     placeholder="john@example.com"
-                    className="w-full bg-surface-solid border border-border-strong rounded-xl px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all theme-surface"
+                    className="w-full bg-[var(--bg-input)] border border-border-strong rounded-[var(--border-radius-input)] px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all theme-surface"
                   />
                 </div>
 
@@ -192,7 +192,7 @@ export function Contact() {
                     required
                     rows={4}
                     placeholder="How can I help you?"
-                    className="w-full bg-surface-solid border border-border-strong rounded-xl px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all resize-none theme-surface"
+                    className="w-full bg-[var(--bg-input)] border border-border-strong rounded-[var(--border-radius-input)] px-4 py-3 text-sm sm:text-base text-foreground placeholder:text-foreground-subtle focus:outline-none focus:border-brand-neon focus:ring-2 focus:ring-brand-neon/20 transition-all resize-none theme-surface"
                   />
                 </div>
 

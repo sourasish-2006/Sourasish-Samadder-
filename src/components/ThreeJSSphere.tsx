@@ -41,7 +41,7 @@ function AbstractSphere({
       <Points ref={ref} positions={sphere} stride={3} frustumCulled={false}>
         <PointMaterial
           transparent
-          color={isDark ? "#00f0ff" : "#0062d6"}
+          color={isDark ? "#22d3ee" : "#0062d6"}
           size={isDark ? 0.0055 : 0.0065}
           sizeAttenuation={true}
           depthWrite={false}

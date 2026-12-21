@@ -66,7 +66,7 @@ export function Cursor() {
         scale: isHovering ? 1.45 : 1,
         backgroundColor: isHovering
           ? isDark
-            ? "rgba(0, 240, 255, 0.18)"
+            ? "rgba(34, 211, 238, 0.18)"
             : "rgba(0, 98, 214, 0.12)"
           : "transparent",
       }}

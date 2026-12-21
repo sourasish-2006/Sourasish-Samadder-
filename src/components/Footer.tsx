@@ -36,7 +36,14 @@ const FOOTER_SOCIALS = [
 
 export function Footer() {
   return (
-    <footer className="w-full py-10 sm:py-12 px-4 sm:px-6 border-t border-border-subtle bg-background-subtle/90 relative overflow-hidden theme-surface">
+    <footer
+      className="w-full pt-10 sm:pt-12 border-t border-border-subtle bg-background-subtle/90 relative overflow-hidden theme-surface"
+      style={{
+        paddingBottom: "max(2.5rem, var(--safe-bottom))",
+        paddingInlineStart: "max(1rem, var(--safe-left))",
+        paddingInlineEnd: "max(1rem, var(--safe-right))",
+      }}
+    >
       {/* Subtle top accent line */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-brand-neon/35 to-transparent" />
 
