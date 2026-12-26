@@ -15,18 +15,15 @@ export type Theme = "dark" | "light";
 export type ThemePreference = "system" | "dark" | "light";
 
 const STORAGE_KEY = "theme";
-const LIGHT_CHROME = "#f8fafc";
-const DARK_CHROME = "#070a12";
+const LIGHT_CHROME = "#f4f1ea";
+const DARK_CHROME = "#0c0c0b";
 
 interface ThemeContextValue {
-  /** The resolved active visual theme currently applied to the page */
   theme: Theme;
-  /** The user's preference: 'system' follows OS, 'light'/'dark' are manual overrides */
   preference: ThemePreference;
   isDark: boolean;
   isSystem: boolean;
   setPreference: (preference: ThemePreference) => void;
-  setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   resetToSystem: () => void;
 }
@@ -37,15 +34,12 @@ const ThemeContext = createContext<ThemeContextValue>({
   isDark: true,
   isSystem: true,
   setPreference: () => {},
-  setTheme: () => {},
   toggleTheme: () => {},
   resetToSystem: () => {},
 });
 
 function getSystemTheme(): Theme {
-  if (typeof window === "undefined" || !window.matchMedia) {
-    return "dark";
-  }
+  if (typeof window === "undefined" || !window.matchMedia) return "dark";
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
@@ -55,11 +49,9 @@ function readStoredPreference(): ThemePreference {
   if (typeof window === "undefined") return "system";
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === "light" || raw === "dark" || raw === "system") {
-      return raw;
-    }
+    if (raw === "light" || raw === "dark" || raw === "system") return raw;
   } catch {
-    // Ignore storage access errors (private browsing / sandboxed iframes)
+    // Ignore restricted storage environments
   }
   return "system";
 }
@@ -72,7 +64,7 @@ function writeStoredPreference(preference: ThemePreference) {
       localStorage.setItem(STORAGE_KEY, preference);
     }
   } catch {
-    // Ignore storage access errors
+    // Ignore restricted storage environments
   }
 }
 
@@ -111,43 +103,39 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     preferenceRef.current = preference;
   }, [preference]);
 
-  // Initial sync with pre-hydration inline script + real-time OS & cross-tab listeners
   useEffect(() => {
-    const initialPreference = readStoredPreference();
+    const initialPref = readStoredPreference();
     const initialTheme: Theme =
-      initialPreference === "system" ? getSystemTheme() : initialPreference;
+      initialPref === "system" ? getSystemTheme() : initialPref;
 
-    preferenceRef.current = initialPreference;
-    applyResolvedTheme(initialTheme, initialPreference);
+    preferenceRef.current = initialPref;
+    applyResolvedTheme(initialTheme, initialPref);
 
     const frame = requestAnimationFrame(() => {
-      setPreferenceState(initialPreference);
+      setPreferenceState(initialPref);
       setThemeState(initialTheme);
     });
 
-    // 1. Real-time OS appearance listener (only updates when preference is 'system')
     const mediaQuery = window.matchMedia
       ? window.matchMedia("(prefers-color-scheme: dark)")
       : null;
 
-    const handleSystemChange = (event: MediaQueryListEvent) => {
+    const onSystemChange = (event: MediaQueryListEvent) => {
       if (preferenceRef.current !== "system") return;
-      const nextTheme: Theme = event.matches ? "dark" : "light";
-      applyResolvedTheme(nextTheme, "system");
-      setThemeState(nextTheme);
+      const next: Theme = event.matches ? "dark" : "light";
+      applyResolvedTheme(next, "system");
+      setThemeState(next);
     };
 
     if (mediaQuery) {
       if (typeof mediaQuery.addEventListener === "function") {
-        mediaQuery.addEventListener("change", handleSystemChange);
+        mediaQuery.addEventListener("change", onSystemChange);
       } else if (typeof mediaQuery.addListener === "function") {
-        // Legacy Safari < 14 fallback
-        mediaQuery.addListener(handleSystemChange);
+        mediaQuery.addListener(onSystemChange);
       }
     }
 
-    // 2. Cross-tab localStorage sync
-    const handleStorageChange = (event: StorageEvent) => {
+    const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY) return;
       const nextPref: ThemePreference =
         event.newValue === "light" || event.newValue === "dark"
@@ -161,24 +149,23 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setThemeState(nextTheme);
     };
 
-    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("storage", onStorage);
 
     return () => {
       cancelAnimationFrame(frame);
       if (mediaQuery) {
         if (typeof mediaQuery.removeEventListener === "function") {
-          mediaQuery.removeEventListener("change", handleSystemChange);
+          mediaQuery.removeEventListener("change", onSystemChange);
         } else if (typeof mediaQuery.removeListener === "function") {
-          mediaQuery.removeListener(handleSystemChange);
+          mediaQuery.removeListener(onSystemChange);
         }
       }
-      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 
   const setPreference = useCallback((nextPref: ThemePreference) => {
-    const resolved: Theme =
-      nextPref === "system" ? getSystemTheme() : nextPref;
+    const resolved: Theme = nextPref === "system" ? getSystemTheme() : nextPref;
     preferenceRef.current = nextPref;
     writeStoredPreference(nextPref);
     applyResolvedTheme(resolved, nextPref);
@@ -186,16 +173,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(resolved);
   }, []);
 
-  const setTheme = useCallback(
-    (nextTheme: Theme) => {
-      setPreference(nextTheme);
-    },
-    [setPreference]
-  );
-
   const toggleTheme = useCallback(() => {
-    const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-    setPreference(nextTheme);
+    setPreference(theme === "dark" ? "light" : "dark");
   }, [theme, setPreference]);
 
   const resetToSystem = useCallback(() => {
@@ -209,11 +188,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isDark: theme === "dark",
       isSystem: preference === "system",
       setPreference,
-      setTheme,
       toggleTheme,
       resetToSystem,
     }),
-    [theme, preference, setPreference, setTheme, toggleTheme, resetToSystem]
+    [theme, preference, setPreference, toggleTheme, resetToSystem]
   );
 
   return (

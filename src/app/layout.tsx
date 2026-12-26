@@ -1,11 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import {
+  Inter,
+  JetBrains_Mono,
+  Space_Grotesk,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { SITE, SOCIAL_LINKS } from "@/data/site";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -16,29 +42,79 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#070a12" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0b" },
   ],
 };
 
 export const metadata: Metadata = {
-  title: "Sourasish Samadder | Developer & Computer Science Engineer",
-  description:
-    "B.Tech CSE Student (2024–2028), Developer, AI/ML Enthusiast, Problem Solver. Building digital experiences that matter.",
+  metadataBase: new URL(SITE.url),
+  title: SITE.seoTitle,
+  description: SITE.seoDescription,
+  keywords: [
+    "Sourasish Samadder",
+    "Full-Stack Developer",
+    "AI & Machine Learning",
+    "Computer Science Engineer",
+    "Next.js Portfolio",
+    "Kazi Nazrul University",
+    "Python Developer",
+    "React Developer",
+  ],
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Sourasish Samadder | Portfolio",
-    description: "Building digital experiences that matter.",
+    title: SITE.seoTitle,
+    description: SITE.seoDescription,
+    url: SITE.url,
+    siteName: SITE.name,
     type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.seoTitle,
+    description: SITE.seoDescription,
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
-/**
- * Pre-hydration theme resolver.
- * Priority:
- * 1. Saved manual theme ('light' | 'dark') in localStorage
- * 2. Operating system preference via prefers-color-scheme
- * 3. Default fallback ('dark')
- */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.name,
+  url: SITE.url,
+  email: `mailto:${SITE.email}`,
+  jobTitle: "Full-Stack Developer & Computer Science Engineering Student",
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Kazi Nazrul University",
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Asansol",
+    addressRegion: "West Bengal",
+    addressCountry: "IN",
+  },
+  sameAs: SOCIAL_LINKS.filter((s) => s.id !== "email").map((s) => s.href),
+  knowsAbout: [
+    "Full-Stack Web Development",
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Data Science",
+    "Next.js",
+    "React",
+    "Python",
+    "TypeScript",
+  ],
+};
+
 const themeInitScript = `
 (function() {
   try {
@@ -59,7 +135,7 @@ const themeInitScript = `
     var meta = document.createElement('meta');
     meta.name = 'theme-color';
     meta.setAttribute('data-dynamic-theme', 'true');
-    meta.content = theme === 'dark' ? '#070a12' : '#f8fafc';
+    meta.content = theme === 'dark' ? '#0c0c0b' : '#f4f1ea';
     document.head.appendChild(meta);
   } catch (e) {}
 })();
@@ -73,17 +149,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-brand-neon selection:text-[var(--accent-on-primary)]">
-        <ThemeProvider>
-          <AnimatedBackground />
-          {children}
-        </ThemeProvider>
+      <body className="min-h-full flex flex-col bg-background text-text-primary">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

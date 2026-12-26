@@ -1,37 +1,9 @@
-import { Navbar } from "@/components/Navbar";
-import { Cursor } from "@/components/Cursor";
-import { Hero } from "@/components/Hero";
-import { TechStack } from "@/components/TechStack";
-import { About } from "@/components/About";
-import { Skills } from "@/components/Skills";
-import { Projects } from "@/components/Projects";
-import { Experience } from "@/components/Experience";
-import { Achievements } from "@/components/Achievements";
-import { Terminal } from "@/components/Terminal";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
-import { ThreeJSSphere } from "@/components/ThreeJSSphere";
+import { fetchGitHubSnapshot } from "@/lib/github";
+import { PortfolioShell } from "@/components/PortfolioShell";
 
-export default function Home() {
-  return (
-    <main className="relative min-h-screen">
-      <Cursor />
-      <Navbar />
-      
-      {/* Background 3D element */}
-      <ThreeJSSphere />
+export const revalidate = 3600;
 
-      <Hero />
-      <TechStack />
-      <About />
-      <Skills />
-      <Projects />
-      <Experience />
-      <Achievements />
-      <Terminal />
-      <Contact />
-      
-      <Footer />
-    </main>
-  );
+export default async function Home() {
+  const githubData = await fetchGitHubSnapshot();
+  return <PortfolioShell githubData={githubData} />;
 }
